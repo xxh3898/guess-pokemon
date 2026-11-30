@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.homeserver.guess-pokemon.retention-dry-run</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>-I</string>
+    <string>-B</string>
+    <string>-c</string>
+    <string>import hashlib, pathlib, re, sys
+filename, expected, revision = sys.argv[1:4]
+script = pathlib.Path(filename)
+if not re.fullmatch(r"[0-9a-f]{40}", revision) or script.parent.name != revision or script.resolve() != script:
+    sys.exit("invalid retention revision path")
+source = script.read_bytes()
+if hashlib.sha256(source).hexdigest() != expected:
+    sys.exit("retention script checksum mismatch")
+sys.argv = [filename, *sys.argv[4:], "--source-revision", revision]
+exec(compile(source, filename, "exec"), {"__name__": "__main__", "__file__": filename})</string>
+    <string>/Users/homeserver/Server/apps/guess-pokemon/retention/releases/@SOURCE_REVISION@/retention_dry_run.py</string>
+    <string>@SCRIPT_SHA256@</string>
+    <string>@SOURCE_REVISION@</string>
+    <string>--project</string>
+    <string>guess-pokemon</string>
+    <string>--backup-root</string>
+    <string>/Users/homeserver/Server/backups/guess-pokemon/data</string>
+    <string>--operation-lock</string>
+    <string>/Users/homeserver/Server/apps/guess-pokemon/.guess-pokemon-operation.lock</string>
+    <string>--block-if-exists</string>
+    <string>/Users/homeserver/Server/apps/guess-pokemon/runtime-config/pending</string>
+    <string>--summary</string>
+  </array>
+  <key>StandardOutPath</key>
+  <string>/Users/homeserver/Library/Logs/guess-pokemon-retention-dry-run.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/homeserver/Library/Logs/guess-pokemon-retention-dry-run.err.log</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>13</integer>
+    <key>Minute</key>
+    <integer>20</integer>
+  </dict>
+</dict>
+</plist>
